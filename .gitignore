@@ -1,0 +1,28 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Next.js & Vercel
+/.next/
+/out/
+/.vercel
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Local runtime uploads & temporary migration snapshots
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/migration-snapshot.json
+
+# Internal planning notes
+Kin Solomon Foundation and Founder.md
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

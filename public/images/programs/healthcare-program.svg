@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#004540"/>
+      <stop offset="100%" stop-color="#042926"/>
+    </linearGradient>
+    <radialGradient id="hglow" cx="72%" cy="28%" r="52%">
+      <stop offset="0%" stop-color="#85BF18" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#004540" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#hbg)"/>
+  <rect width="1200" height="900" fill="url(#hglow)"/>
+  <rect x="46" y="46" width="1108" height="808" rx="30" fill="none" stroke="#FFE175" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="600" cy="360" r="148" fill="#FFE175" fill-opacity="0.12" stroke="#FFE175" stroke-width="3" stroke-opacity="0.55"/>
+  <rect x="572" y="274" width="56" height="172" rx="14" fill="#FFE175"/>
+  <rect x="514" y="332" width="172" height="56" rx="14" fill="#FFE175"/>
+  <circle cx="600" cy="360" r="18" fill="#004540"/>
+  <path d="M290 570H465L510 515L565 620L625 480L680 570H910" fill="none" stroke="#85BF18" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="600" y="700" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="40">Healthcare &amp; Institutional Support</text>
+  <text x="600" y="752" text-anchor="middle" fill="#FFE175" font-family="sans-serif" font-weight="600" font-size="24">₦1 Million Grant • Iyara Anglican Church Nursing School &amp; Community Institutions</text>
+</svg>

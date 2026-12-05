@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#004540"/>
+      <stop offset="55%" stop-color="#013632"/>
+      <stop offset="100%" stop-color="#002421"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#85BF18" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#004540" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <rect x="34" y="34" width="732" height="932" rx="28" fill="none" stroke="#FFE175" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="400" cy="340" r="145" fill="#005750" stroke="#FFE175" stroke-width="3" stroke-opacity="0.65"/>
+  <!-- Stylized Royal Crest & Portrait Silhouette -->
+  <path d="M335 280L352 225L385 256L400 212L415 256L448 225L465 280H335Z" fill="#FFE175"/>
+  <rect x="335" y="290" width="130" height="12" rx="6" fill="#85BF18"/>
+  <circle cx="400" cy="365" r="46" fill="#FFE175" fill-opacity="0.22"/>
+  <path d="M260 660C272 548 330 498 400 498C470 498 528 548 540 660Z" fill="#FFE175" fill-opacity="0.14" stroke="#FFE175" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="400" y="752" text-anchor="middle" fill="#FFE175" font-family="sans-serif" font-weight="700" font-size="34" letter-spacing="1">HON. OLOWONAWU SOLOMON</text>
+  <text x="400" y="798" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.88" font-family="sans-serif" font-weight="600" font-size="20">Founder &amp; Chairman • King Solomon Foundation (KSF)</text>
+  <text x="400" y="838" text-anchor="middle" fill="#99EF68" font-family="sans-serif" font-weight="500" font-size="18">SA on Grassroots Sensitization to the Governor of Kogi State</text>
+  <rect x="235" y="882" width="330" height="44" rx="22" fill="#FFE175" fill-opacity="0.14" stroke="#FFE175" stroke-opacity="0.4"/>
+  <text x="400" y="910" text-anchor="middle" fill="#FFE175" font-family="sans-serif" font-weight="600" font-size="15">Replace via Admin → Settings → Website Info</text>
+</svg>
