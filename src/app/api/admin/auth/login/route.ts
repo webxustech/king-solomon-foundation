@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Admin login error:", err);
     return NextResponse.json(
-      { error: "Unable to process sign-in. Verify MySQL connection." },
+      { error: "Unable to process sign-in. Verify database connection." },
       { status: 500 }
     );
   }
