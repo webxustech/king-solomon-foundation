@@ -2,14 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Award, MapPin } from "lucide-react";
 import { getPublicCampaigns } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Projects & Impact Gallery",
+  title: "Completed Impact Projects in Ijumu LGA",
   description:
-    "Verified completed projects and grassroots milestones delivered by King Solomon Foundation across Iyara and Ijumu LGA, Kogi State.",
+    "Review verified King Solomon Foundation milestones: ₦1M Iyara Anglican Nursing School grant, annual Dec 11 widows outreach, and youth empowerment.",
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    title: "Completed Impact Projects | King Solomon Foundation (KSF)",
+    description:
+      "Real, verified grassroots milestones delivered by Hon. Olowonawu Solomon and KSF across Iyara, Ogidi, Ayere, and Ekinrin-Adde.",
+    url: absoluteUrl("/projects"),
+    images: [{ url: absoluteUrl("/images/hero/hero-welfare.jpg") }],
+  },
 };
 
 export default async function ProjectsPage() {
@@ -20,6 +30,12 @@ export default async function ProjectsPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+        ])}
+      />
       <PageHero
         badge="Verified Community Impact"
         title="Completed Projects & Impact Gallery"
@@ -39,7 +55,11 @@ export default async function ProjectsPage() {
                       project.coverImage ||
                       "/images/programs/healthcare-program.svg"
                     }
-                    alt={project.title}
+                    alt={`${project.title} completed project in ${project.location}`}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   {project.impactLabel && (

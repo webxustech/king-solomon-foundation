@@ -9,17 +9,40 @@ import {
   Eye,
 } from "lucide-react";
 import { getSiteConfig } from "@/lib/site-data";
+import {
+  KSF_FAQS,
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+} from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { AnimatedCounter } from "@/components/public/AnimatedCounter";
 import { DynamicIcon } from "@/components/public/DynamicIcon";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { JsonLd } from "@/components/public/JsonLd";
+import { FaqAccordion } from "@/components/public/FaqAccordion";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About & Founder",
+  title: "About Hon. Olowonawu Solomon & KSF",
   description:
-    "Learn about King Solomon Foundation (KSF) and its founder, Hon. Olowonawu Solomon, SA on Grassroots Sensitization to the Executive Governor of Kogi State.",
+    "Meet Hon. Olowonawu Solomon, SA on Grassroots Sensitization in Kogi State, and discover King Solomon Foundation's mission across Iyara and Ijumu LGA.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About King Solomon Foundation & Founder Hon. Olowonawu Solomon",
+    description:
+      "Read the story of Hon. Olowonawu Solomon (King Solomon), his Iyara roots, SkyFree Travels leadership, and KSF's lasting impact across Ijumu LGA.",
+    url: absoluteUrl("/about"),
+    images: [{ url: absoluteUrl("/images/founder/founder-portrait.png") }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Hon. Olowonawu Solomon & King Solomon Foundation (KSF)",
+    description:
+      "From Iyara roots to grassroots philanthropy: learn the vision behind King Solomon Foundation in Kogi State.",
+    images: [absoluteUrl("/images/founder/founder-portrait.png")],
+  },
 };
 
 export default async function AboutPage() {
@@ -28,6 +51,13 @@ export default async function AboutPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About & Founder", path: "/about" },
+        ])}
+      />
+      <JsonLd data={buildFaqJsonLd(KSF_FAQS)} />
       <PageHero
         badge="About King Solomon Foundation"
         title="Grassroots Philanthropy Built on Compassion & Integrity"
@@ -44,7 +74,11 @@ export default async function AboutPage() {
               <div className="rounded-3xl overflow-hidden shadow-xl border border-[#004540]/10">
                 <img
                   src={founder.portraitImage}
-                  alt={founder.fullName}
+                  alt={`${founder.fullName}, Founder of King Solomon Foundation in Iyara, Kogi State`}
+                  width={720}
+                  height={900}
+                  loading="eager"
+                  fetchPriority="high"
                   className="w-full h-[520px] object-cover"
                 />
               </div>
@@ -228,7 +262,11 @@ export default async function AboutPage() {
                 <div className="e-card-img-wrap h-60 bg-[#004540]">
                   <img
                     src={member.image}
-                    alt={member.name}
+                    alt={`${member.name} - ${member.role} at King Solomon Foundation`}
+                    width={480}
+                    height={360}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -244,6 +282,25 @@ export default async function AboutPage() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Frequently Asked Questions (SEO & AEO Answer Engine Section) */}
+      <section className="e-section" style={{ backgroundColor: "#F8F7F0" }}>
+        <div className="e-container max-w-4xl">
+          <div className="text-center max-w-2xl mx-auto mb-12" data-aos="fade-up">
+            <span className="e-subtitle">Frequently Asked Questions</span>
+            <h2>
+              Key Facts About{" "}
+              <span style={{ color: "#004540" }}>King Solomon Foundation</span>
+            </h2>
+            <p className="mt-3 text-[#868681]">
+              Direct answers about Hon. Olowonawu Solomon, KSF scholarships,
+              widow palliatives, healthcare support, and our outreach across
+              Ijumu LGA.
+            </p>
+          </div>
+          <FaqAccordion items={KSF_FAQS} />
         </div>
       </section>
     </>

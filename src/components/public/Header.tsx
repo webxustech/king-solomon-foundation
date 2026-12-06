@@ -207,7 +207,11 @@ export function Header({ site }: { site: SiteConfigData }) {
               <div className="rounded-2xl overflow-hidden h-44 bg-[#004540]">
                 <img
                   src="/images/hero/hero-welfare.jpg"
-                  alt="King Solomon Foundation Community Outreach"
+                  alt="King Solomon Foundation Community Outreach in Iyara, Kogi State"
+                  width={400}
+                  height={220}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

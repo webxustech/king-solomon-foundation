@@ -82,7 +82,11 @@ export function ActiveCampaignsSlider({
                 <div className="e-card-img-wrap h-60 bg-[#004540]">
                   <img
                     src={item.coverImage || "/images/programs/education-program.jpg"}
-                    alt={item.title}
+                    alt={`${item.title} community initiative in ${item.location}`}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span

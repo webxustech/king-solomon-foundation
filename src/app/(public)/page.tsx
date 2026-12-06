@@ -56,7 +56,11 @@ export default async function HomePage() {
                   <div className="rounded-2xl overflow-hidden shadow-xl border border-black/5">
                     <img
                       src={founder.portraitImage}
-                      alt={founder.fullName}
+                      alt={`${founder.fullName}, Founder of King Solomon Foundation in Iyara, Kogi State`}
+                      width={600}
+                      height={740}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-[430px] object-cover"
                     />
                   </div>
@@ -65,7 +69,11 @@ export default async function HomePage() {
                   <div className="rounded-2xl overflow-hidden shadow-lg border border-black/5">
                     <img
                       src="/images/hero/hero-welfare.jpg"
-                      alt="KSF Widows & Community Outreach in Iyara"
+                      alt="King Solomon Foundation annual widows and community palliative outreach in Iyara"
+                      width={640}
+                      height={420}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-48 object-cover"
                     />
                   </div>
@@ -353,7 +361,11 @@ export default async function HomePage() {
               <div className="relative rounded-3xl overflow-hidden shadow-2xl">
                 <img
                   src="/images/hero/hero-education.jpg"
-                  alt="Students supported by King Solomon Foundation across Ijumu LGA"
+                  alt="Students supported by King Solomon Foundation JAMB and writing materials drive in Ijumu LGA"
+                  width={960}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[500px] object-cover"
                 />
                 <div
@@ -407,7 +419,11 @@ export default async function HomePage() {
                 <div className="e-card-img-wrap h-64 bg-[#004540]">
                   <img
                     src={member.image}
-                    alt={member.name}
+                    alt={`${member.name} - ${member.role} at King Solomon Foundation`}
+                    width={480}
+                    height={380}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -577,7 +593,11 @@ export default async function HomePage() {
                   <div className="sm:col-span-5 e-card-img-wrap min-h-[220px] bg-[#004540]">
                     <img
                       src={evt.coverImage || "/images/hero/hero-community.jpg"}
-                      alt={evt.title}
+                      alt={`${evt.title} community event in Iyara, Ijumu LGA`}
+                      width={520}
+                      height={360}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -663,7 +683,11 @@ export default async function HomePage() {
                 <div className="e-card-img-wrap h-56 bg-[#004540]">
                   <img
                     src={post.coverImage || "/images/hero/hero-education.jpg"}
-                    alt={post.title}
+                    alt={`${post.title} - King Solomon Foundation update`}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span

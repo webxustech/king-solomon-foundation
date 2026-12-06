@@ -1,12 +1,47 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Award, MapPin } from "lucide-react";
 import { getProgramBySlug } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd, clampText } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const program = await getProgramBySlug(slug);
+  if (!program) return { title: "Program Not Found" };
+
+  const desc = clampText(program.shortDesc, 155);
+  const img = absoluteUrl(
+    program.coverImage || "/images/programs/education-program.jpg"
+  );
+  return {
+    title: program.title,
+    description: desc,
+    alternates: { canonical: `/programs/${program.slug}` },
+    openGraph: {
+      title: `${program.title} | King Solomon Foundation`,
+      description: desc,
+      url: absoluteUrl(`/programs/${program.slug}`),
+      images: [{ url: img, alt: program.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${program.title} | KSF`,
+      description: desc,
+      images: [img],
+    },
+  };
+}
 
 export default async function ProgramDetailPage({
   params,
@@ -19,6 +54,13 @@ export default async function ProgramDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Programs", path: "/programs" },
+          { name: program.title, path: `/programs/${program.slug}` },
+        ])}
+      />
       <PageHero
         badge={program.category}
         title={program.title}
@@ -39,7 +81,11 @@ export default async function ProgramDetailPage({
               <div className="rounded-3xl overflow-hidden mb-8 shadow-lg">
                 <img
                   src={program.coverImage || "/images/programs/education-program.jpg"}
-                  alt={program.title}
+                  alt={`${program.title} - King Solomon Foundation program in ${program.location}`}
+                  width={960}
+                  height={640}
+                  loading="eager"
+                  fetchPriority="high"
                   className="w-full max-h-[460px] object-cover"
                 />
               </div>

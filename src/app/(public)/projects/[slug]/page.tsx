@@ -1,12 +1,45 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Award, Calendar, MapPin, Users } from "lucide-react";
 import { getCampaignBySlug } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd, clampText } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getCampaignBySlug(slug);
+  if (!project) return { title: "Project Not Found" };
+
+  const desc = clampText(project.summary, 155);
+  const img = absoluteUrl(project.coverImage || "/images/hero/hero-welfare.jpg");
+  return {
+    title: project.title,
+    description: desc,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      title: `${project.title} | KSF Project Report`,
+      description: desc,
+      url: absoluteUrl(`/projects/${project.slug}`),
+      images: [{ url: img, alt: project.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} | KSF`,
+      description: desc,
+      images: [img],
+    },
+  };
+}
 
 export default async function ProjectDetailPage({
   params,
@@ -31,6 +64,13 @@ export default async function ProjectDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: project.title, path: `/projects/${project.slug}` },
+        ])}
+      />
       <PageHero
         badge="Project Impact Report"
         title={project.title}
@@ -54,7 +94,11 @@ export default async function ProjectDetailPage({
                     project.coverImage ||
                     "/images/programs/healthcare-program.svg"
                   }
-                  alt={project.title}
+                  alt={`${project.title} - King Solomon Foundation impact report`}
+                  width={960}
+                  height={640}
+                  loading="eager"
+                  fetchPriority="high"
                   className="w-full max-h-[460px] object-cover"
                 />
               </div>
@@ -70,6 +114,10 @@ export default async function ProjectDetailPage({
                         <img
                           src={img}
                           alt={`${project.title} photo ${i + 1}`}
+                          width={480}
+                          height={320}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       </div>

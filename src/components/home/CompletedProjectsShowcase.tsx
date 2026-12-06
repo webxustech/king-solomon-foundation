@@ -71,7 +71,11 @@ export function CompletedProjectsShowcase({
                   <div className="e-card-img-wrap h-64 bg-[#004540] relative">
                     <img
                       src={imgSrc}
-                      alt={proj.title}
+                      alt={`${proj.title} completed milestone in ${proj.location}`}
+                      width={640}
+                      height={420}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <button

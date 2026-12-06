@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getSiteConfig } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { ContactInquiryForm } from "@/components/public/ContactInquiryForm";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact King Solomon Foundation in Iyara",
   description:
-    "Contact the King Solomon Foundation (KSF) Secretariat in Iyara, Ijumu Local Government Area, Kogi State, Nigeria.",
+    "Reach the King Solomon Foundation (KSF) Secretariat in Iyara, Ijumu LGA, Kogi State for education programs, community partnerships, and media inquiries.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact King Solomon Foundation (KSF), Iyara, Ijumu LGA",
+    description:
+      "Send a direct inquiry to our grassroots secretariat in Iyara, Kogi State.",
+    url: absoluteUrl("/contact"),
+    images: [{ url: absoluteUrl("/images/og-cover.jpg") }],
+  },
 };
 
 export default async function ContactPage() {
@@ -17,6 +27,12 @@ export default async function ContactPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact" },
+        ])}
+      />
       <PageHero
         badge="KSF Secretariat"
         title="Contact King Solomon Foundation"

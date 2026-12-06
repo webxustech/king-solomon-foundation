@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Award, MapPin, Users } from "lucide-react";
 import { getPublicCampaigns, getPublicPrograms } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { DynamicIcon } from "@/components/public/DynamicIcon";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Programs & Initiatives",
+  title: "KSF Programs & Initiatives in Ijumu LGA",
   description:
-    "Explore King Solomon Foundation's four core humanitarian pillars and active community initiatives across Iyara and Ijumu LGA, Kogi State.",
+    "Explore King Solomon Foundation's 4 pillars: 500 free JAMB forms, annual WAEC sponsorship, widow palliatives, youth ICT training, and healthcare grants.",
+  alternates: { canonical: "/programs" },
+  openGraph: {
+    title: "Programs & Active Initiatives | King Solomon Foundation (KSF)",
+    description:
+      "See how KSF uplifts Iyara, Ogidi, Ayere, and Ekinrin-Adde through education, widow welfare, youth skills, and medical grants.",
+    url: absoluteUrl("/programs"),
+    images: [{ url: absoluteUrl("/images/programs/education-program.jpg") }],
+  },
 };
 
 export default async function ProgramsPage() {
@@ -22,6 +32,12 @@ export default async function ProgramsPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Programs & Initiatives", path: "/programs" },
+        ])}
+      />
       <PageHero
         badge="Our Core Pillars"
         title="Programs & Active Community Initiatives"
@@ -52,7 +68,11 @@ export default async function ProgramsPage() {
                 <div className="sm:col-span-5 e-card-img-wrap min-h-[240px] bg-[#004540]">
                   <img
                     src={prog.coverImage || "/images/programs/education-program.jpg"}
-                    alt={prog.title}
+                    alt={`${prog.title} in ${prog.location} by King Solomon Foundation`}
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -117,7 +137,11 @@ export default async function ProgramsPage() {
                 <div className="e-card-img-wrap h-56 bg-[#004540]">
                   <img
                     src={item.coverImage || "/images/hero/hero-education.jpg"}
-                    alt={item.title}
+                    alt={`${item.title} community campaign in ${item.location}`}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   {item.year && (

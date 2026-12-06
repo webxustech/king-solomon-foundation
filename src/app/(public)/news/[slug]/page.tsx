@@ -1,11 +1,53 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, MapPin, User } from "lucide-react";
-import { getPostBySlug } from "@/lib/site-data";
+import { getPostBySlug, getSiteConfig } from "@/lib/site-data";
+import {
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildPostJsonLd,
+  clampText,
+} from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) return { title: "Article Not Found" };
+
+  const desc = clampText(post.excerpt, 155);
+  const img = absoluteUrl(post.coverImage || "/images/hero/hero-education.jpg");
+  return {
+    title: post.title,
+    description: desc,
+    alternates: { canonical: `/news/${post.slug}` },
+    openGraph: {
+      type: post.postType === "NEWS" ? "article" : "website",
+      title: post.title,
+      description: desc,
+      url: absoluteUrl(`/news/${post.slug}`),
+      publishedTime: post.publishedAt
+        ? new Date(post.publishedAt).toISOString()
+        : undefined,
+      images: [{ url: img, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: desc,
+      images: [img],
+    },
+  };
+}
 
 export default async function NewsDetailPage({
   params,
@@ -13,11 +55,19 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const [post, site] = await Promise.all([getPostBySlug(slug), getSiteConfig()]);
   if (!post) notFound();
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "News & Events", path: "/news" },
+          { name: post.title, path: `/news/${post.slug}` },
+        ])}
+      />
+      <JsonLd data={buildPostJsonLd(post, site)} />
       <PageHero
         badge={post.postType === "EVENT" ? "Community Event" : post.category}
         title={post.title}
@@ -64,7 +114,11 @@ export default async function NewsDetailPage({
           <div className="rounded-3xl overflow-hidden mb-9 shadow-lg">
             <img
               src={post.coverImage || "/images/hero/hero-education.jpg"}
-              alt={post.title}
+              alt={`${post.title} - King Solomon Foundation`}
+              width={960}
+              height={640}
+              loading="eager"
+              fetchPriority="high"
               className="w-full max-h-[480px] object-cover"
             />
           </div>

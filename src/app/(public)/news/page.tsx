@@ -2,14 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import { getPublicPosts } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "News & Events",
+  title: "KSF News, Press Releases & Community Events",
   description:
-    "Latest press updates, community outreach news, and upcoming cultural events from King Solomon Foundation (KSF) in Iyara and Ijumu LGA.",
+    "Read King Solomon Foundation news from Iyara and Ijumu LGA: 500 free JAMB forms, healthcare grants, Dec 11 widows outreach, and Iyara Day updates.",
+  alternates: { canonical: "/news" },
+  openGraph: {
+    title: "News, Press Updates & Community Events | King Solomon Foundation",
+    description:
+      "Follow KSF scholarships, community outreaches, and annual cultural events across Ijumu LGA, Kogi State.",
+    url: absoluteUrl("/news"),
+    images: [{ url: absoluteUrl("/images/programs/youth-program.jpg") }],
+  },
 };
 
 export default async function NewsPage({
@@ -27,6 +37,12 @@ export default async function NewsPage({
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "News & Events", path: "/news" },
+        ])}
+      />
       <PageHero
         badge="KSF Media & Community Calendar"
         title="News, Press Updates & Events"
@@ -66,7 +82,11 @@ export default async function NewsPage({
                 <div className="e-card-img-wrap h-56 bg-[#004540]">
                   <img
                     src={post.coverImage || "/images/hero/hero-education.jpg"}
-                    alt={post.title}
+                    alt={`${post.title} - King Solomon Foundation ${post.postType.toLowerCase()}`}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span

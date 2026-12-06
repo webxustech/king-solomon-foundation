@@ -1,12 +1,45 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Award, Calendar, MapPin, Users } from "lucide-react";
 import { getCampaignBySlug } from "@/lib/site-data";
+import { absoluteUrl, buildBreadcrumbJsonLd, clampText } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { JsonLd } from "@/components/public/JsonLd";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const campaign = await getCampaignBySlug(slug);
+  if (!campaign) return { title: "Initiative Not Found" };
+
+  const desc = clampText(campaign.summary, 155);
+  const img = absoluteUrl(campaign.coverImage || "/images/hero/hero-education.jpg");
+  return {
+    title: campaign.title,
+    description: desc,
+    alternates: { canonical: `/campaigns/${campaign.slug}` },
+    openGraph: {
+      title: `${campaign.title} | King Solomon Foundation`,
+      description: desc,
+      url: absoluteUrl(`/campaigns/${campaign.slug}`),
+      images: [{ url: img, alt: campaign.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${campaign.title} | KSF`,
+      description: desc,
+      images: [img],
+    },
+  };
+}
 
 export default async function CampaignDetailPage({
   params,
@@ -19,6 +52,13 @@ export default async function CampaignDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Programs & Initiatives", path: "/programs" },
+          { name: campaign.title, path: `/campaigns/${campaign.slug}` },
+        ])}
+      />
       <PageHero
         badge={campaign.program?.category || "KSF Initiative"}
         title={campaign.title}
@@ -39,7 +79,11 @@ export default async function CampaignDetailPage({
               <div className="rounded-3xl overflow-hidden mb-8 shadow-lg">
                 <img
                   src={campaign.coverImage || "/images/hero/hero-education.jpg"}
-                  alt={campaign.title}
+                  alt={`${campaign.title} outreach in ${campaign.location}`}
+                  width={960}
+                  height={640}
+                  loading="eager"
+                  fetchPriority="high"
                   className="w-full max-h-[460px] object-cover"
                 />
               </div>

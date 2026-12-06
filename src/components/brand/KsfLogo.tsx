@@ -32,6 +32,11 @@ export function KsfLogo({
         <img
           src={logoPath}
           alt={siteName}
+          width={resolvedSize === "footer" ? 76 : resolvedSize === "navbar" ? 68 : 58}
+          height={resolvedSize === "footer" ? 76 : resolvedSize === "navbar" ? 68 : 58}
+          loading={resolvedSize === "navbar" ? "eager" : "lazy"}
+          fetchPriority={resolvedSize === "navbar" ? "high" : undefined}
+          decoding="async"
           className={sizeClass}
           style={{
             width: "auto",

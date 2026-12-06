@@ -74,7 +74,11 @@ export function TestimonialsSlider({
                 <div className="flex items-center gap-3.5 pt-5 border-t border-[#004540]/10">
                   <img
                     src={item.avatar || "/images/programs/education-program.jpg"}
-                    alt={item.name}
+                    alt={`${item.name}, ${item.role} in ${item.community}`}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-12 h-12 rounded-full object-cover border-2 border-[#FFE175]"
                   />
                   <div>
