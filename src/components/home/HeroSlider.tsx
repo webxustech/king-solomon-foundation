@@ -1,38 +1,67 @@
 "use client";
 
-import { useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, EffectFade } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
+import { useEffect, useState } from "react";
 import { Sparkles, MapPin } from "lucide-react";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { SafeImage } from "@/components/public/SafeImage";
 import type { HeroSlide } from "@/lib/defaults";
 
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
-  const [swiperRef, setSwiperRef] = useState<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1 || paused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [slides.length, paused]);
 
   if (!slides.length) return null;
 
   return (
-    <section className="hero-slider-active-1">
-      <Swiper
-        modules={[Autoplay, EffectFade]}
-        effect="fade"
-        loop={slides.length > 1}
-        speed={900}
-        autoplay={{ delay: 6500, disableOnInteraction: false }}
-        onSwiper={setSwiperRef}
-        onSlideChange={(s) => setActiveIndex(s.realIndex)}
-      >
-        {slides.map((slide, idx) => (
-          <SwiperSlide key={idx}>
+    <section
+      className="hero-slider-active-1"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="relative min-h-[94vh] w-full">
+        {slides.map((slide, idx) => {
+          const isActive = idx === activeIndex;
+          const shouldRenderImage = idx === 0 || hydrated;
+
+          return (
             <div
-              className="hero-slide-inner"
+              key={idx}
+              aria-hidden={!isActive}
+              className="hero-slide-inner transition-opacity duration-700 ease-in-out"
               style={{
-                backgroundImage: `url('${slide.backgroundImage}')`,
+                position: idx === 0 ? "relative" : "absolute",
+                inset: idx === 0 ? undefined : 0,
+                opacity: isActive ? 1 : 0,
+                pointerEvents: isActive ? "auto" : "none",
+                zIndex: isActive ? 2 : 1,
               }}
             >
+              {shouldRenderImage && (
+                <SafeImage
+                  src={slide.backgroundImage}
+                  alt=""
+                  aria-hidden="true"
+                  fill
+                  priority={idx === 0}
+                  fetchPriority={idx === 0 ? "high" : "low"}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  sizes="100vw"
+                  className="object-cover object-center z-0"
+                />
+              )}
               <div className="hero-slide-overlay" />
               <div className="e-container relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -41,18 +70,35 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                       <Sparkles size={15} />
                       {slide.badge}
                     </span>
-                    <h1
-                      className="mb-6"
-                      style={{
-                        color: "#ffffff",
-                        fontFamily: "var(--outfit-font)",
-                      }}
-                    >
-                      {slide.titleLine1}{" "}
-                      <span style={{ color: "#FFE175" }}>
-                        {slide.titleHighlight}
-                      </span>
-                    </h1>
+                    {idx === 0 ? (
+                      <h1
+                        className="mb-6"
+                        style={{
+                          color: "#ffffff",
+                          fontFamily: "var(--outfit-font)",
+                        }}
+                      >
+                        {slide.titleLine1}{" "}
+                        <span style={{ color: "#FFE175" }}>
+                          {slide.titleHighlight}
+                        </span>
+                      </h1>
+                    ) : (
+                      <h2
+                        className="mb-6"
+                        style={{
+                          color: "#ffffff",
+                          fontFamily: "var(--outfit-font)",
+                          fontSize: "clamp(36px, 5vw, 64px)",
+                          lineHeight: 1.12,
+                        }}
+                      >
+                        {slide.titleLine1}{" "}
+                        <span style={{ color: "#FFE175" }}>
+                          {slide.titleHighlight}
+                        </span>
+                      </h2>
+                    )}
                     <p className="text-white/86 text-lg sm:text-xl max-w-2xl leading-relaxed mb-9">
                       {slide.description}
                     </p>
@@ -99,20 +145,29 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                         {slide.statLabel}
                       </div>
                       <div className="mt-4 pt-4 border-t border-white/15 text-xs text-white/75 leading-relaxed">
-                        Founded by <strong className="text-white">Hon. Olowonawu Solomon</strong>, SA on Grassroots Sensitization to the Executive Governor of Kogi State.
+                        Founded by{" "}
+                        <strong className="text-white">
+                          Hon. Olowonawu Solomon
+                        </strong>
+                        , SA on Grassroots Sensitization to the Executive
+                        Governor of Kogi State.
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+          );
+        })}
+      </div>
 
       {/* EcoNest Signature Glassmorphic Pill Pagination */}
       {slides.length > 1 && (
-        <div className="hero-pagination-pill" role="tablist" aria-label="Hero slides">
+        <div
+          className="hero-pagination-pill"
+          role="tablist"
+          aria-label="Hero slides"
+        >
           {slides.map((_, idx) => (
             <button
               key={idx}
@@ -120,7 +175,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               role="tab"
               aria-selected={activeIndex === idx}
               aria-label={`Slide ${idx + 1}`}
-              onClick={() => swiperRef?.slideToLoop(idx)}
+              onClick={() => setActiveIndex(idx)}
               className={`hero-pagination-dot ${activeIndex === idx ? "is-active" : ""}`}
             />
           ))}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, MapPin, ArrowUpRight } from "lucide-react";
 import { LightboxModal } from "@/components/public/LightboxModal";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { SafeImage } from "@/components/public/SafeImage";
 import type { CampaignCardItem } from "./ActiveCampaignsSlider";
 
 export function CompletedProjectsShowcase({
@@ -69,14 +70,12 @@ export function CompletedProjectsShowcase({
                   className="e-card group flex flex-col"
                 >
                   <div className="e-card-img-wrap h-64 bg-[#004540] relative">
-                    <img
+                    <SafeImage
                       src={imgSrc}
                       alt={`${proj.title} completed milestone in ${proj.location}`}
-                      width={640}
-                      height={420}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover"
                     />
                     <button
                       type="button"
@@ -84,13 +83,13 @@ export function CompletedProjectsShowcase({
                         setPreview({ src: imgSrc, caption: proj.title })
                       }
                       aria-label={`Preview ${proj.title}`}
-                      className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#FFE175] text-[#004540] flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
+                      className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#FFE175] text-[#004540] flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
                     >
                       <Eye size={18} />
                     </button>
                     {proj.impactLabel && (
                       <span
-                        className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold"
+                        className="absolute bottom-4 left-4 z-10 px-3.5 py-1.5 rounded-full text-xs font-bold"
                         style={{
                           backgroundColor: "rgba(0, 69, 64, 0.9)",
                           color: "#FFE175",

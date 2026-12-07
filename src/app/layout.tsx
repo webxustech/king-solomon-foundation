@@ -1,7 +1,72 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { getSiteConfig } from "@/lib/site-data";
 import { absoluteUrl, clampText, getBaseUrl } from "@/lib/seo";
+
+const outfit = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/outfit/files/outfit-latin-800-normal.woff2",
+      weight: "800",
+      style: "normal",
+    },
+  ],
+  variable: "--font-outfit",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+const dmSans = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-dm-sans",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+const albertSans = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/albert-sans/files/albert-sans-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/albert-sans/files/albert-sans-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-albert-sans",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
 
 export const viewport: Viewport = {
   themeColor: "#004540",
@@ -94,7 +159,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${outfit.variable} ${dmSans.variable} ${albertSans.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

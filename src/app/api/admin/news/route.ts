@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { blogPostSchema, slugify } from "@/lib/validators";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -54,6 +55,8 @@ export async function POST(req: Request) {
       action: "POST_CREATED",
       details: `Created ${created.postType}: ${created.title}`,
     });
+
+    revalidatePublicContent("posts", [`/news/${created.slug}`]);
 
     return NextResponse.json({ post: created }, { status: 201 });
   } catch (err) {

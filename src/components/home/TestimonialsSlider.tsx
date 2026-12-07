@@ -2,8 +2,11 @@
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
 import { Quote, Star } from "lucide-react";
 import type { TestimonialItem } from "@/lib/defaults";
+import { SafeImage } from "@/components/public/SafeImage";
 
 export function TestimonialsSlider({
   testimonials,
@@ -72,13 +75,12 @@ export function TestimonialsSlider({
                 </div>
 
                 <div className="flex items-center gap-3.5 pt-5 border-t border-[#004540]/10">
-                  <img
-                    src={item.avatar || "/images/programs/education-program.jpg"}
+                  <SafeImage
+                    src={item.avatar || "/images/programs/education-program.webp"}
                     alt={`${item.name}, ${item.role} in ${item.community}`}
                     width={48}
                     height={48}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="48px"
                     className="w-12 h-12 rounded-full object-cover border-2 border-[#FFE175]"
                   />
                   <div>

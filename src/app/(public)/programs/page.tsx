@@ -4,11 +4,12 @@ import { ArrowUpRight, Award, MapPin, Users } from "lucide-react";
 import { getPublicCampaigns, getPublicPrograms } from "@/lib/site-data";
 import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { DynamicIcon } from "@/components/public/DynamicIcon";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "KSF Programs & Initiatives in Ijumu LGA",
@@ -43,7 +44,7 @@ export default async function ProgramsPage() {
         title="Programs & Active Community Initiatives"
         subtitle="Structured, high-impact interventions across Education, Women & Widow Welfare, Youth Empowerment, and Healthcare Institutions in Iyara and Ijumu LGA."
         breadcrumbs={[{ label: "Programs & Initiatives" }]}
-        backgroundImage="/images/programs/education-program.jpg"
+        backgroundImage="/images/programs/education-program.webp"
       />
 
       {/* Core Programs */}
@@ -65,15 +66,13 @@ export default async function ProgramsPage() {
                 data-aos-delay={String((idx % 2) * 150)}
                 className="e-card grid grid-cols-1 sm:grid-cols-12 overflow-hidden"
               >
-                <div className="sm:col-span-5 e-card-img-wrap min-h-[240px] bg-[#004540]">
-                  <img
-                    src={prog.coverImage || "/images/programs/education-program.jpg"}
+                <div className="sm:col-span-5 e-card-img-wrap min-h-[240px] bg-[#004540] relative">
+                  <SafeImage
+                    src={prog.coverImage || "/images/programs/education-program.webp"}
                     alt={`${prog.title} in ${prog.location} by King Solomon Foundation`}
-                    width={640}
-                    height={480}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 42vw, 22vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="sm:col-span-7 p-6 flex flex-col justify-between">
@@ -134,19 +133,17 @@ export default async function ProgramsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {activeCampaigns.map((item) => (
               <article key={item.id} className="e-card flex flex-col">
-                <div className="e-card-img-wrap h-56 bg-[#004540]">
-                  <img
-                    src={item.coverImage || "/images/hero/hero-education.jpg"}
+                <div className="e-card-img-wrap h-56 bg-[#004540] relative">
+                  <SafeImage
+                    src={item.coverImage || "/images/hero/hero-education.webp"}
                     alt={`${item.title} community campaign in ${item.location}`}
-                    width={640}
-                    height={420}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
                   />
                   {item.year && (
                     <span
-                      className="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold"
+                      className="absolute top-4 right-4 z-10 px-3 py-1 rounded-full text-xs font-bold"
                       style={{ backgroundColor: "#FFE175", color: "#004540" }}
                     >
                       {item.year}

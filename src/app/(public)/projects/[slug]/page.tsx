@@ -5,11 +5,12 @@ import { ArrowLeft, Award, Calendar, MapPin, Users } from "lucide-react";
 import { getCampaignBySlug } from "@/lib/site-data";
 import { absoluteUrl, buildBreadcrumbJsonLd, clampText } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -80,7 +81,7 @@ export default async function ProjectDetailPage({
           { label: project.title },
         ]}
         backgroundImage={
-          project.coverImage || "/images/hero/hero-welfare.jpg"
+          project.coverImage || "/images/hero/hero-welfare.webp"
         }
       />
 
@@ -88,18 +89,16 @@ export default async function ProjectDetailPage({
         <div className="e-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-8">
-              <div className="rounded-3xl overflow-hidden mb-8 shadow-lg">
-                <img
+              <div className="rounded-3xl overflow-hidden mb-8 shadow-lg relative h-[320px] sm:h-[440px]">
+                <SafeImage
                   src={
                     project.coverImage ||
                     "/images/programs/healthcare-program.svg"
                   }
                   alt={`${project.title} - King Solomon Foundation impact report`}
-                  width={960}
-                  height={640}
-                  loading="eager"
-                  fetchPriority="high"
-                  className="w-full max-h-[460px] object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
               </div>
 
@@ -110,15 +109,13 @@ export default async function ProjectDetailPage({
                   <h3 className="mb-4">Project Photo Highlights</h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {gallery.map((img, i) => (
-                      <div key={i} className="rounded-2xl overflow-hidden h-44 bg-[#004540]">
-                        <img
+                      <div key={i} className="rounded-2xl overflow-hidden h-44 bg-[#004540] relative">
+                        <SafeImage
                           src={img}
                           alt={`${project.title} photo ${i + 1}`}
-                          width={480}
-                          height={320}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="(max-width: 640px) 50vw, 22vw"
+                          className="object-cover"
                         />
                       </div>
                     ))}

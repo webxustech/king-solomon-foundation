@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { blogPostSchema, slugify } from "@/lib/validators";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function PATCH(
   req: Request,
@@ -52,6 +53,8 @@ export async function PATCH(
       details: `Updated ${updated.postType}: ${updated.title}`,
     });
 
+    revalidatePublicContent("posts", [`/news/${updated.slug}`]);
+
     return NextResponse.json({ post: updated });
   } catch (err) {
     console.error("Update post error:", err);
@@ -77,6 +80,7 @@ export async function DELETE(
       action: "POST_DELETED",
       details: `Deleted post: ${deleted.title}`,
     });
+    revalidatePublicContent("posts", [`/news/${deleted.slug}`]);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Post not found." }, { status: 404 });

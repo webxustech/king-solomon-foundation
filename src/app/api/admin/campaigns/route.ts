@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { campaignSchema, slugify } from "@/lib/validators";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -57,6 +58,11 @@ export async function POST(req: Request) {
       action: "CAMPAIGN_CREATED",
       details: `Created campaign (${created.status}): ${created.title}`,
     });
+
+    revalidatePublicContent("campaigns", [
+      `/campaigns/${created.slug}`,
+      `/projects/${created.slug}`,
+    ]);
 
     return NextResponse.json({ campaign: created }, { status: 201 });
   } catch (err) {

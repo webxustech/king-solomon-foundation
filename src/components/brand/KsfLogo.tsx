@@ -1,4 +1,5 @@
 import React from "react";
+import { SafeImage } from "@/components/public/SafeImage";
 
 interface KsfLogoProps {
   variant?: "light" | "dark";
@@ -24,19 +25,21 @@ export function KsfLogo({
           ? "ksf-logo-img ksf-logo-img-sidebar"
           : "ksf-logo-img ksf-logo-img-footer";
 
+    const dim =
+      resolvedSize === "footer" ? 76 : resolvedSize === "navbar" ? 68 : 58;
+
     return (
       <span
         className="ksf-logo-wrap"
         style={{ display: "inline-flex", alignItems: "center", gap: "12px" }}
       >
-        <img
+        <SafeImage
           src={logoPath}
           alt={siteName}
-          width={resolvedSize === "footer" ? 76 : resolvedSize === "navbar" ? 68 : 58}
-          height={resolvedSize === "footer" ? 76 : resolvedSize === "navbar" ? 68 : 58}
-          loading={resolvedSize === "navbar" ? "eager" : "lazy"}
-          fetchPriority={resolvedSize === "navbar" ? "high" : undefined}
-          decoding="async"
+          width={dim}
+          height={dim}
+          sizes={`${dim}px`}
+          priority={resolvedSize === "navbar"}
           className={sizeClass}
           style={{
             width: "auto",

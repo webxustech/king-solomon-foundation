@@ -10,10 +10,11 @@ import {
   clampText,
 } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -76,7 +77,7 @@ export default async function NewsDetailPage({
           { label: "News & Events", href: "/news" },
           { label: post.title },
         ]}
-        backgroundImage={post.coverImage || "/images/hero/hero-education.jpg"}
+        backgroundImage={post.coverImage || "/images/hero/hero-education.webp"}
       />
 
       <section className="e-section bg-white">
@@ -111,15 +112,13 @@ export default async function NewsDetailPage({
             )}
           </div>
 
-          <div className="rounded-3xl overflow-hidden mb-9 shadow-lg">
-            <img
-              src={post.coverImage || "/images/hero/hero-education.jpg"}
+          <div className="rounded-3xl overflow-hidden mb-9 shadow-lg relative h-[320px] sm:h-[460px]">
+            <SafeImage
+              src={post.coverImage || "/images/hero/hero-education.webp"}
               alt={`${post.title} - King Solomon Foundation`}
-              width={960}
-              height={640}
-              loading="eager"
-              fetchPriority="high"
-              className="w-full max-h-[480px] object-cover"
+              fill
+              sizes="(max-width: 1024px) 100vw, 896px"
+              className="object-cover"
             />
           </div>
 

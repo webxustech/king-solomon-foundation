@@ -19,9 +19,9 @@
   --dark-color: #15161C;
   --white-color: #ffffff;
   --black-color: #000000;
-  --outfit-font: "Outfit", sans-serif;
-  --dm-sans-font: "DM Sans", sans-serif;
-  --albert-sans-font: "Albert Sans", sans-serif;
+  --outfit-font: var(--font-outfit, "Outfit"), system-ui, sans-serif;
+  --dm-sans-font: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
+  --albert-sans-font: var(--font-albert-sans, "Albert Sans"), system-ui, sans-serif;
   --body-fz: 16px;
 }
 
@@ -858,49 +858,27 @@ body::-webkit-scrollbar-thumb:active {
   animation: animate-pulse 2.2s infinite;
 }
 
-@keyframes preloader-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+/* Lightweight Native Scroll Reveal (replaces AOS library CSS/JS) */
+.ksf-aos-ready [data-aos] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
-@keyframes ksf-preloader-autohide {
-  0% {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+.ksf-aos-ready [data-aos].ksf-aos-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
 }
 
-.ksf-preloader-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background-color: #004540;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  animation: ksf-preloader-autohide 0.35s ease 0.85s forwards;
-}
-
-.ksf-preloader-ring {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 225, 117, 0.2);
-  border-top-color: var(--theme-color-2);
-  border-right-color: var(--theme-color);
-  animation: preloader-spin 0.9s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  .ksf-aos-ready [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* ==========================================================================

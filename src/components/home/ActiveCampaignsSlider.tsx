@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
 import { ArrowLeft, ArrowRight, MapPin, Users, Award } from "lucide-react";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
+import { SafeImage } from "@/components/public/SafeImage";
 
 export interface CampaignCardItem {
   id: string;
@@ -79,18 +82,16 @@ export function ActiveCampaignsSlider({
           {campaigns.map((item) => (
             <SwiperSlide key={item.id} className="h-auto">
               <article className="e-card h-full flex flex-col">
-                <div className="e-card-img-wrap h-60 bg-[#004540]">
-                  <img
-                    src={item.coverImage || "/images/programs/education-program.jpg"}
+                <div className="e-card-img-wrap h-60 bg-[#004540] relative">
+                  <SafeImage
+                    src={item.coverImage || "/images/programs/education-program.webp"}
                     alt={`${item.title} community initiative in ${item.location}`}
-                    width={640}
-                    height={420}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                    className="object-cover"
                   />
                   <span
-                    className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide"
+                    className="absolute top-4 left-4 z-10 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide"
                     style={{
                       backgroundColor: "#FFE175",
                       color: "#004540",

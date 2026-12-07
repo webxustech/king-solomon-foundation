@@ -1,4 +1,5 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
   Calendar,
@@ -17,15 +18,33 @@ import {
   getSiteConfig,
 } from "@/lib/site-data";
 import { HeroSlider } from "@/components/home/HeroSlider";
-import { ActiveCampaignsSlider } from "@/components/home/ActiveCampaignsSlider";
-import { CompletedProjectsShowcase } from "@/components/home/CompletedProjectsShowcase";
-import { TestimonialsSlider } from "@/components/home/TestimonialsSlider";
 import { AnimatedCounter } from "@/components/public/AnimatedCounter";
 import { DynamicIcon } from "@/components/public/DynamicIcon";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
-import { ContactInquiryForm } from "@/components/public/ContactInquiryForm";
+import { SafeImage } from "@/components/public/SafeImage";
 
-export const dynamic = "force-dynamic";
+const ActiveCampaignsSlider = dynamic(() =>
+  import("@/components/home/ActiveCampaignsSlider").then(
+    (m) => m.ActiveCampaignsSlider
+  )
+);
+const CompletedProjectsShowcase = dynamic(() =>
+  import("@/components/home/CompletedProjectsShowcase").then(
+    (m) => m.CompletedProjectsShowcase
+  )
+);
+const TestimonialsSlider = dynamic(() =>
+  import("@/components/home/TestimonialsSlider").then(
+    (m) => m.TestimonialsSlider
+  )
+);
+const ContactInquiryForm = dynamic(() =>
+  import("@/components/public/ContactInquiryForm").then(
+    (m) => m.ContactInquiryForm
+  )
+);
+
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [site, programs, activeCampaigns, completedProjects, newsPosts, eventPosts] =
@@ -53,28 +72,24 @@ export default async function HomePage() {
             <div className="lg:col-span-6 relative" data-aos="fade-up">
               <div className="grid grid-cols-12 gap-4 items-end">
                 <div className="col-span-7">
-                  <div className="rounded-2xl overflow-hidden shadow-xl border border-black/5">
-                    <img
+                  <div className="rounded-2xl overflow-hidden shadow-xl border border-black/5 relative h-[430px]">
+                    <SafeImage
                       src={founder.portraitImage}
                       alt={`${founder.fullName}, Founder of King Solomon Foundation in Iyara, Kogi State`}
-                      width={600}
-                      height={740}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-[430px] object-cover"
+                      fill
+                      sizes="(max-width: 1024px) 58vw, 28vw"
+                      className="object-cover"
                     />
                   </div>
                 </div>
                 <div className="col-span-5 space-y-4">
-                  <div className="rounded-2xl overflow-hidden shadow-lg border border-black/5">
-                    <img
-                      src="/images/hero/hero-welfare.jpg"
+                  <div className="rounded-2xl overflow-hidden shadow-lg border border-black/5 relative h-48">
+                    <SafeImage
+                      src="/images/hero/hero-welfare.webp"
                       alt="King Solomon Foundation annual widows and community palliative outreach in Iyara"
-                      width={640}
-                      height={420}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-48 object-cover"
+                      fill
+                      sizes="(max-width: 1024px) 42vw, 20vw"
+                      className="object-cover"
                     />
                   </div>
                   <div
@@ -358,15 +373,13 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6" data-aos="fade-up" data-aos-delay="200">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src="/images/hero/hero-education.jpg"
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl h-[500px]">
+                <SafeImage
+                  src="/images/hero/hero-education.webp"
                   alt="Students supported by King Solomon Foundation JAMB and writing materials drive in Ijumu LGA"
-                  width={960}
-                  height={640}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-[500px] object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  className="object-cover"
                 />
                 <div
                   className="absolute bottom-6 left-6 right-6 rounded-2xl p-6"
@@ -416,15 +429,13 @@ export default async function HomePage() {
                 data-aos-delay={String((idx + 1) * 120)}
                 className="e-card flex flex-col"
               >
-                <div className="e-card-img-wrap h-64 bg-[#004540]">
-                  <img
+                <div className="e-card-img-wrap h-64 bg-[#004540] relative">
+                  <SafeImage
                     src={member.image}
                     alt={`${member.name} - ${member.role} at King Solomon Foundation`}
-                    width={480}
-                    height={380}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between">
@@ -590,15 +601,13 @@ export default async function HomePage() {
                   data-aos-delay={String((idx + 1) * 150)}
                   className="e-card grid grid-cols-1 sm:grid-cols-12 overflow-hidden"
                 >
-                  <div className="sm:col-span-5 e-card-img-wrap min-h-[220px] bg-[#004540]">
-                    <img
-                      src={evt.coverImage || "/images/hero/hero-community.jpg"}
+                  <div className="sm:col-span-5 e-card-img-wrap min-h-[220px] bg-[#004540] relative">
+                    <SafeImage
+                      src={evt.coverImage || "/images/hero/hero-community.webp"}
                       alt={`${evt.title} community event in Iyara, Ijumu LGA`}
-                      width={520}
-                      height={360}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 42vw, 22vw"
+                      className="object-cover"
                     />
                   </div>
                   <div className="sm:col-span-7 p-6 flex flex-col justify-between">
@@ -680,18 +689,16 @@ export default async function HomePage() {
                 data-aos-delay={String((idx + 1) * 150)}
                 className="e-card flex flex-col"
               >
-                <div className="e-card-img-wrap h-56 bg-[#004540]">
-                  <img
-                    src={post.coverImage || "/images/hero/hero-education.jpg"}
+                <div className="e-card-img-wrap h-56 bg-[#004540] relative">
+                  <SafeImage
+                    src={post.coverImage || "/images/hero/hero-education.webp"}
                     alt={`${post.title} - King Solomon Foundation update`}
-                    width={640}
-                    height={420}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
                   />
                   <span
-                    className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold"
+                    className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold"
                     style={{ backgroundColor: "#FFE175", color: "#004540" }}
                   >
                     {post.category}

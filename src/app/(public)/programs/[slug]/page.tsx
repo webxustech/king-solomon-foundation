@@ -5,11 +5,12 @@ import { ArrowLeft, ArrowUpRight, Award, MapPin } from "lucide-react";
 import { getProgramBySlug } from "@/lib/site-data";
 import { absoluteUrl, buildBreadcrumbJsonLd, clampText } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { RichTextRenderer } from "@/components/public/RichTextRenderer";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -70,7 +71,7 @@ export default async function ProgramDetailPage({
           { label: program.title },
         ]}
         backgroundImage={
-          program.coverImage || "/images/programs/education-program.jpg"
+          program.coverImage || "/images/programs/education-program.webp"
         }
       />
 
@@ -78,15 +79,13 @@ export default async function ProgramDetailPage({
         <div className="e-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-8">
-              <div className="rounded-3xl overflow-hidden mb-8 shadow-lg">
-                <img
-                  src={program.coverImage || "/images/programs/education-program.jpg"}
+              <div className="rounded-3xl overflow-hidden mb-8 shadow-lg relative h-[320px] sm:h-[440px]">
+                <SafeImage
+                  src={program.coverImage || "/images/programs/education-program.webp"}
                   alt={`${program.title} - King Solomon Foundation program in ${program.location}`}
-                  width={960}
-                  height={640}
-                  loading="eager"
-                  fetchPriority="high"
-                  className="w-full max-h-[460px] object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
               </div>
 

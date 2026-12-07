@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { programSchema, slugify } from "@/lib/validators";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function GET(
   _req: Request,
@@ -59,6 +60,8 @@ export async function PATCH(
       details: `Updated program: ${updated.title}`,
     });
 
+    revalidatePublicContent("programs", [`/programs/${updated.slug}`]);
+
     return NextResponse.json({ program: updated });
   } catch (err) {
     console.error("Update program error:", err);
@@ -84,6 +87,7 @@ export async function DELETE(
       action: "PROGRAM_DELETED",
       details: `Deleted program: ${deleted.title}`,
     });
+    revalidatePublicContent("programs", [`/programs/${deleted.slug}`]);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

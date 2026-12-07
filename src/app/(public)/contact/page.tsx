@@ -6,7 +6,7 @@ import { PageHero } from "@/components/public/PageHero";
 import { ContactInquiryForm } from "@/components/public/ContactInquiryForm";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact King Solomon Foundation in Iyara",
@@ -38,7 +38,7 @@ export default async function ContactPage() {
         title="Contact King Solomon Foundation"
         subtitle="Reach out to our community outreach desk in Iyara, Ijumu LGA for program inquiries, institutional collaboration, or media requests."
         breadcrumbs={[{ label: "Contact Us" }]}
-        backgroundImage="/images/hero/hero-community.jpg"
+        backgroundImage="/images/hero/hero-community.webp"
       />
 
       <section className="e-section bg-white">

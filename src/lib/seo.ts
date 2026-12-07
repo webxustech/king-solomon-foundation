@@ -177,10 +177,10 @@ export function buildPostJsonLd(
     excerpt: string;
     coverImage?: string | null;
     authorName: string;
-    eventDate?: Date | null;
+    eventDate?: Date | string | null;
     eventVenue?: string | null;
-    publishedAt?: Date | null;
-    updatedAt: Date;
+    publishedAt?: Date | string | null;
+    updatedAt: Date | string;
   },
   site: SiteConfigData
 ) {
@@ -228,8 +228,8 @@ export function buildPostJsonLd(
     url: pageUrl,
     mainEntityOfPage: pageUrl,
     image: [imgUrl],
-    datePublished: (post.publishedAt || post.updatedAt).toISOString(),
-    dateModified: post.updatedAt.toISOString(),
+    datePublished: new Date(post.publishedAt || post.updatedAt).toISOString(),
+    dateModified: new Date(post.updatedAt).toISOString(),
     author: {
       "@type": "Organization",
       name: post.authorName || site.siteName,

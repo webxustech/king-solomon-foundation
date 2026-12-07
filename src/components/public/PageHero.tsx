@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { SafeImage } from "@/components/public/SafeImage";
 
 interface PageHeroProps {
   badge: string;
@@ -16,15 +17,20 @@ export function PageHero({
   breadcrumbs,
   backgroundImage,
 }: PageHeroProps) {
-  const bgUrl = backgroundImage || "/images/hero/hero-education.jpg";
+  const bgUrl = backgroundImage || "/images/hero/hero-education.webp";
 
   return (
-    <section
-      className="e-page-hero"
-      style={{
-        backgroundImage: `url('${bgUrl}')`,
-      }}
-    >
+    <section className="e-page-hero">
+      <SafeImage
+        src={bgUrl}
+        alt=""
+        aria-hidden="true"
+        fill
+        priority
+        fetchPriority="high"
+        sizes="100vw"
+        className="object-cover object-center z-0"
+      />
       <div className="e-page-hero-overlay" aria-hidden="true" />
       <div className="e-container relative z-10">
         <nav

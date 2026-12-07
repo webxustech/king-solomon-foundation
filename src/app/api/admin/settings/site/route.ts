@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
-import { getSiteConfig } from "@/lib/site-data";
+import { getSiteConfigUncached } from "@/lib/site-data";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function GET() {
   const auth = await requireAdminApi();
   if ("response" in auth) return auth.response;
 
-  const site = await getSiteConfig();
+  const site = await getSiteConfigUncached();
   return NextResponse.json({ site });
 }
 
@@ -17,7 +18,7 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const current = await getSiteConfig();
+    const current = await getSiteConfigUncached();
 
     const updated = await prisma.siteSetting.upsert({
       where: { id: "default" },
@@ -78,7 +79,9 @@ export async function PATCH(req: Request) {
       details: `Updated dynamic website info (${updated.siteName})`,
     });
 
-    const fresh = await getSiteConfig();
+    revalidatePublicContent("site");
+
+    const fresh = await getSiteConfigUncached();
     return NextResponse.json({ ok: true, site: fresh });
   } catch (err) {
     console.error("Update site settings error:", err);

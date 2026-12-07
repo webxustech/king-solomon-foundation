@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { campaignSchema, slugify } from "@/lib/validators";
+import { revalidatePublicContent } from "@/lib/cache";
 
 export async function PATCH(
   req: Request,
@@ -48,6 +49,11 @@ export async function PATCH(
       details: `Updated campaign: ${updated.title}`,
     });
 
+    revalidatePublicContent("campaigns", [
+      `/campaigns/${updated.slug}`,
+      `/projects/${updated.slug}`,
+    ]);
+
     return NextResponse.json({ campaign: updated });
   } catch (err) {
     console.error("Update campaign error:", err);
@@ -73,6 +79,10 @@ export async function DELETE(
       action: "CAMPAIGN_DELETED",
       details: `Deleted campaign: ${deleted.title}`,
     });
+    revalidatePublicContent("campaigns", [
+      `/campaigns/${deleted.slug}`,
+      `/projects/${deleted.slug}`,
+    ]);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Campaign not found." }, { status: 404 });

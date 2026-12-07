@@ -16,13 +16,14 @@ import {
   buildFaqJsonLd,
 } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { AnimatedCounter } from "@/components/public/AnimatedCounter";
 import { DynamicIcon } from "@/components/public/DynamicIcon";
 import { PrimaryButton } from "@/components/public/PrimaryButton";
 import { JsonLd } from "@/components/public/JsonLd";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "About Hon. Olowonawu Solomon & KSF",
@@ -63,7 +64,7 @@ export default async function AboutPage() {
         title="Grassroots Philanthropy Built on Compassion & Integrity"
         subtitle={`Serving Iyara and Ijumu Local Government Area of Kogi State, Nigeria, led by ${founder.fullName}.`}
         breadcrumbs={[{ label: "About & Founder" }]}
-        backgroundImage="/images/hero/hero-community.jpg"
+        backgroundImage="/images/hero/hero-community.webp"
       />
 
       {/* Founder Full Biography & Profile Section */}
@@ -71,15 +72,13 @@ export default async function AboutPage() {
         <div className="e-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5 space-y-6" data-aos="fade-up">
-              <div className="rounded-3xl overflow-hidden shadow-xl border border-[#004540]/10">
-                <img
+              <div className="rounded-3xl overflow-hidden shadow-xl border border-[#004540]/10 relative h-[520px]">
+                <SafeImage
                   src={founder.portraitImage}
                   alt={`${founder.fullName}, Founder of King Solomon Foundation in Iyara, Kogi State`}
-                  width={720}
-                  height={900}
-                  loading="eager"
-                  fetchPriority="high"
-                  className="w-full h-[520px] object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover"
                 />
               </div>
 
@@ -259,15 +258,13 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {site.leadership.map((member, idx) => (
               <article key={idx} className="e-card flex flex-col">
-                <div className="e-card-img-wrap h-60 bg-[#004540]">
-                  <img
+                <div className="e-card-img-wrap h-60 bg-[#004540] relative">
+                  <SafeImage
                     src={member.image}
                     alt={`${member.name} - ${member.role} at King Solomon Foundation`}
-                    width={480}
-                    height={360}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="p-5 flex-1">

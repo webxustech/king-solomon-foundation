@@ -4,9 +4,10 @@ import { ArrowUpRight, Award, MapPin } from "lucide-react";
 import { getPublicCampaigns } from "@/lib/site-data";
 import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/public/PageHero";
+import { SafeImage } from "@/components/public/SafeImage";
 import { JsonLd } from "@/components/public/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Completed Impact Projects in Ijumu LGA",
@@ -41,7 +42,7 @@ export default async function ProjectsPage() {
         title="Completed Projects & Impact Gallery"
         subtitle="Documenting King Solomon Foundation's real-world investments in schools, healthcare institutions, widows' welfare, and youth empowerment across Ijumu LGA."
         breadcrumbs={[{ label: "Projects" }]}
-        backgroundImage="/images/hero/hero-welfare.jpg"
+        backgroundImage="/images/hero/hero-welfare.webp"
       />
 
       <section className="e-section bg-white">
@@ -49,22 +50,20 @@ export default async function ProjectsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayList.map((project) => (
               <article key={project.id} className="e-card flex flex-col">
-                <div className="e-card-img-wrap h-64 bg-[#004540]">
-                  <img
+                <div className="e-card-img-wrap h-64 bg-[#004540] relative">
+                  <SafeImage
                     src={
                       project.coverImage ||
                       "/images/programs/healthcare-program.svg"
                     }
                     alt={`${project.title} completed project in ${project.location}`}
-                    width={640}
-                    height={420}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
                   />
                   {project.impactLabel && (
                     <span
-                      className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold"
+                      className="absolute bottom-4 left-4 z-10 px-3.5 py-1.5 rounded-full text-xs font-bold"
                       style={{
                         backgroundColor: "rgba(0,69,64,0.9)",
                         color: "#FFE175",
