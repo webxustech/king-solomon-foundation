@@ -19,7 +19,15 @@ export async function POST(req: Request) {
     }
 
     const result = await saveUploadedImage(file, folder);
-    return NextResponse.json({ ok: true, ...result }, { status: 201 });
+    return NextResponse.json(
+      {
+        ok: true,
+        url: result.url,
+        filename: result.filename,
+        optimization: result.optimization,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Upload failed." },
