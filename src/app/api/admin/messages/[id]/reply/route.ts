@@ -16,7 +16,16 @@ export async function POST(
   if ("response" in auth) return auth.response;
   const { id } = await context.params;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Malformed JSON payload." },
+      { status: 400 }
+    );
+  }
+
   const parsed = replySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

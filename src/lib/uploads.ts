@@ -8,13 +8,23 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
   "image/png": ".png",
   "image/webp": ".webp",
   "image/gif": ".gif",
-  "image/svg+xml": ".svg",
 };
+
+const ALLOWED_UPLOAD_FOLDERS = new Set([
+  "programs",
+  "campaigns",
+  "news",
+  "founder",
+  "hero",
+  "brand",
+  "general",
+]);
 
 const OPTIMIZABLE_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const SKIP_OPTIMIZATION_FOLDERS = new Set(["brand"]);
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (matches Supabase bucket & Vercel limit)
+const MAX_INPUT_PIXELS = 25_000_000; // 25 MP cap prevents decompression bombs
 export const OPTIMIZE_THRESHOLD_BYTES = 500 * 1024; // 500 KB trigger
 const TARGET_MAX_BYTES = 450 * 1024; // Target under 450 KB after WebP compression
 const MAX_DIMENSION_PX = 1600;
@@ -25,6 +35,45 @@ export interface ImageOptimizationStats {
   finalBytes: number;
   savedPercent: number;
   format: string;
+}
+
+export function detectRasterMimeFromMagicBytes(buf: Buffer): string | null {
+  if (buf.length < 12) return null;
+
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return "image/jpeg";
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+
+  // GIF: GIF87a / GIF89a
+  const gifSig = buf.subarray(0, 6).toString("ascii");
+  if (gifSig === "GIF87a" || gifSig === "GIF89a") {
+    return "image/gif";
+  }
+
+  // WebP: RIFF....WEBP
+  if (
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return "image/webp";
+  }
+
+  return null;
 }
 
 export function getSupabaseStorageConfig() {
@@ -73,7 +122,8 @@ export async function uploadBufferToSupabase(
 
   if (!res.ok) {
     const errText = await res.text().catch(() => res.statusText);
-    throw new Error(`Supabase Storage upload failed (${res.status}): ${errText}`);
+    console.error(`Supabase Storage upload failed (${res.status}):`, errText);
+    throw new Error("Unable to store uploaded image right now.");
   }
 
   return `${url}/storage/v1/object/public/${bucket}/${cleanPath}`;
@@ -88,7 +138,7 @@ export function getUploadRootDir(): string {
 
 /**
  * Automatically optimizes raster images above 500 KB into WebP (max 1600px, EXIF stripped,
- * adaptive quality targeting <= 450 KB). Skips Brand logos, SVGs, GIFs, and files <= 500 KB.
+ * adaptive quality targeting <= 450 KB). Skips Brand logos, GIFs, and files <= 500 KB.
  */
 export async function optimizeUploadedImageBuffer(
   inputBuffer: Buffer,
@@ -129,7 +179,9 @@ export async function optimizeUploadedImageBuffer(
     let bestBuffer: Buffer | null = null;
 
     for (const quality of qualities) {
-      const candidate = await sharp(inputBuffer)
+      const candidate = await sharp(inputBuffer, {
+        limitInputPixels: MAX_INPUT_PIXELS,
+      })
         .rotate() // auto-orient from EXIF & strip metadata by default
         .resize({
           width: MAX_DIMENSION_PX,
@@ -148,7 +200,9 @@ export async function optimizeUploadedImageBuffer(
 
     // Final resize pass if an ultra-dense image is still above target
     if (bestBuffer && bestBuffer.length > TARGET_MAX_BYTES) {
-      const tighter = await sharp(inputBuffer)
+      const tighter = await sharp(inputBuffer, {
+        limitInputPixels: MAX_INPUT_PIXELS,
+      })
         .rotate()
         .resize({
           width: 1280,
@@ -207,27 +261,48 @@ export async function saveUploadedImage(
   filename: string;
   optimization: ImageOptimizationStats;
 }> {
-  if (!ALLOWED_MIME_TYPES[file.type]) {
-    throw new Error(
-      "Unsupported file format. Please upload JPG, PNG, WebP, GIF, or SVG."
-    );
+  if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("File must be between 1 byte and 5 MB.");
   }
 
-  if (file.size > MAX_UPLOAD_BYTES) {
+  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  if (rawBuffer.length === 0 || rawBuffer.length > MAX_UPLOAD_BYTES) {
     throw new Error("File is too large. Maximum allowed upload size is 5 MB.");
   }
 
-  const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, "") || "general";
-  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  // Validate actual magic bytes instead of trusting client-supplied Content-Type
+  const detectedMime = detectRasterMimeFromMagicBytes(rawBuffer);
+  if (!detectedMime || !ALLOWED_MIME_TYPES[detectedMime]) {
+    throw new Error(
+      "Unsupported or invalid image file. Please upload a valid JPG, PNG, WebP, or GIF image."
+    );
+  }
+
+  // Decode metadata with pixel cap to reject malformed images & decompression bombs
+  try {
+    const meta = await sharp(rawBuffer, {
+      limitInputPixels: MAX_INPUT_PIXELS,
+    }).metadata();
+    if (!meta.width || !meta.height) {
+      throw new Error("Invalid image dimensions.");
+    }
+  } catch {
+    throw new Error("Uploaded file failed image integrity validation.");
+  }
+
+  const normalizedFolder = folder.trim().toLowerCase();
+  const safeFolder = ALLOWED_UPLOAD_FOLDERS.has(normalizedFolder)
+    ? normalizedFolder
+    : "general";
 
   const {
     buffer: finalBuffer,
     mimeType: finalMime,
     ext: finalExt,
     optimization,
-  } = await optimizeUploadedImageBuffer(rawBuffer, file.type, safeFolder);
+  } = await optimizeUploadedImageBuffer(rawBuffer, detectedMime, safeFolder);
 
-  const filename = `${Date.now()}-${randomUUID().slice(0, 8)}${finalExt}`;
+  const filename = `${Date.now()}-${randomUUID().slice(0, 12)}${finalExt}`;
 
   // Use Supabase Storage whenever configured (required on Vercel Serverless)
   const supabase = getSupabaseStorageConfig();
@@ -277,8 +352,6 @@ export function getMimeFromExtension(filePath: string): string {
       return "image/webp";
     case ".gif":
       return "image/gif";
-    case ".svg":
-      return "image/svg+xml";
     default:
       return "application/octet-stream";
   }

@@ -1,10 +1,90 @@
+import dns from "dns/promises";
+import { isIP } from "net";
 import nodemailer from "nodemailer";
 import { prisma } from "./prisma";
 import { decryptSecret } from "./crypto";
+import { ALLOWED_SMTP_PORTS } from "./validators";
 
 export interface SmtpDeliveryResult {
   sent: boolean;
   reason?: string;
+}
+
+const ALLOWED_PORT_SET = new Set<number>(ALLOWED_SMTP_PORTS);
+
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n"]+/g, " ").trim().slice(0, 200);
+}
+
+function isPrivateOrReservedIp(ip: string): boolean {
+  const lower = ip.toLowerCase();
+  if (
+    lower === "::1" ||
+    lower === "::" ||
+    lower.startsWith("fe80:") ||
+    lower.startsWith("fc") ||
+    lower.startsWith("fd")
+  ) {
+    return true;
+  }
+
+  const v4 = lower.startsWith("::ffff:") ? lower.slice(7) : lower;
+  const parts = v4.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
+    return false;
+  }
+
+  const [a, b] = parts;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    a >= 224
+  );
+}
+
+export async function assertSafeSmtpTarget(
+  host: string,
+  port: number
+): Promise<void> {
+  if (!ALLOWED_PORT_SET.has(port)) {
+    throw new Error(
+      "Only standard SMTP ports (25, 465, 587, 2525) are permitted."
+    );
+  }
+
+  const cleanHost = host.trim().toLowerCase();
+  if (
+    !cleanHost ||
+    cleanHost === "localhost" ||
+    cleanHost.endsWith(".local") ||
+    cleanHost.endsWith(".internal") ||
+    cleanHost.endsWith(".localhost")
+  ) {
+    throw new Error("Invalid SMTP hostname.");
+  }
+
+  if (isIP(cleanHost)) {
+    if (isPrivateOrReservedIp(cleanHost)) {
+      throw new Error("Private or loopback SMTP hosts are not permitted.");
+    }
+    return;
+  }
+
+  let records: { address: string }[];
+  try {
+    records = await dns.lookup(cleanHost, { all: true });
+  } catch {
+    throw new Error("Unable to resolve SMTP hostname.");
+  }
+
+  if (!records.length || records.some((r) => isPrivateOrReservedIp(r.address))) {
+    throw new Error("SMTP host resolved to a restricted network address.");
+  }
 }
 
 async function getActiveTransporter() {
@@ -24,12 +104,25 @@ async function getActiveTransporter() {
     };
   }
 
+  try {
+    await assertSafeSmtpTarget(config.host, config.port);
+  } catch (err) {
+    return {
+      config,
+      transporter: null,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Configured SMTP target is not permitted.",
+    };
+  }
+
   const password = decryptSecret(config.encryptedPassword);
   if (!password) {
     return {
       config,
       transporter: null,
-      error: "Unable to decrypt stored SMTP password. Check APP_ENCRYPTION_KEY.",
+      error: "Unable to decrypt stored SMTP credentials.",
     };
   }
 
@@ -67,15 +160,19 @@ export async function sendContactNotification(payload: {
       return { sent: false, reason: "No notification recipient email set." };
     }
 
+    const safeFromName = sanitizeHeaderValue(
+      config.fromName || "King Solomon Foundation"
+    );
     const from = config.fromEmail
-      ? `"${config.fromName || "King Solomon Foundation"}" <${config.fromEmail}>`
-      : config.username;
+      ? `"${safeFromName}" <${sanitizeHeaderValue(config.fromEmail)}>`
+      : sanitizeHeaderValue(config.username);
+    const safeSubject = sanitizeHeaderValue(payload.subject);
 
     await transporter.sendMail({
       from,
-      to,
-      replyTo: payload.email,
-      subject: `[KSF Contact Inquiry] ${payload.subject}`,
+      to: sanitizeHeaderValue(to),
+      replyTo: sanitizeHeaderValue(payload.email),
+      subject: `[KSF Contact Inquiry] ${safeSubject}`,
       text: [
         `New inquiry submitted on King Solomon Foundation website:`,
         ``,
@@ -107,9 +204,10 @@ export async function sendContactNotification(payload: {
 
     return { sent: true };
   } catch (err) {
+    console.error("Contact notification SMTP error:", err);
     return {
       sent: false,
-      reason: err instanceof Error ? err.message : "Failed to send SMTP email.",
+      reason: "Unable to deliver email notification via SMTP.",
     };
   }
 }
@@ -126,16 +224,20 @@ export async function sendAdminReplyEmail(payload: {
       return { sent: false, reason: error || "SMTP not configured." };
     }
 
+    const safeFromName = sanitizeHeaderValue(
+      config.fromName || "King Solomon Foundation"
+    );
     const from = config.fromEmail
-      ? `"${config.fromName || "King Solomon Foundation"}" <${config.fromEmail}>`
-      : config.username;
+      ? `"${safeFromName}" <${sanitizeHeaderValue(config.fromEmail)}>`
+      : sanitizeHeaderValue(config.username);
+    const safeSubject = sanitizeHeaderValue(payload.subject);
 
     await transporter.sendMail({
       from,
-      to: payload.to,
-      subject: payload.subject.startsWith("Re:")
-        ? payload.subject
-        : `Re: ${payload.subject}`,
+      to: sanitizeHeaderValue(payload.to),
+      subject: safeSubject.startsWith("Re:")
+        ? safeSubject
+        : `Re: ${safeSubject}`,
       text: `Dear ${payload.recipientName},\n\n${payload.replyBody}\n\nWarm regards,\nKing Solomon Foundation (KSF)\nIyara, Ijumu LGA, Kogi State`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
@@ -157,14 +259,17 @@ export async function sendAdminReplyEmail(payload: {
 
     return { sent: true };
   } catch (err) {
+    console.error("Admin reply SMTP error:", err);
     return {
       sent: false,
-      reason: err instanceof Error ? err.message : "Failed to send reply.",
+      reason: "SMTP delivery failed. Verify your mail server settings.",
     };
   }
 }
 
-export async function sendSmtpTestEmail(targetEmail: string): Promise<SmtpDeliveryResult> {
+export async function sendSmtpTestEmail(
+  targetEmail: string
+): Promise<SmtpDeliveryResult> {
   try {
     const { config, transporter, error } = await getActiveTransporter();
     if (!transporter || !config) {
@@ -173,22 +278,27 @@ export async function sendSmtpTestEmail(targetEmail: string): Promise<SmtpDelive
 
     await transporter.verify();
 
+    const safeFromName = sanitizeHeaderValue(
+      config.fromName || "King Solomon Foundation"
+    );
     const from = config.fromEmail
-      ? `"${config.fromName || "King Solomon Foundation"}" <${config.fromEmail}>`
-      : config.username;
+      ? `"${safeFromName}" <${sanitizeHeaderValue(config.fromEmail)}>`
+      : sanitizeHeaderValue(config.username);
 
     await transporter.sendMail({
       from,
-      to: targetEmail,
+      to: sanitizeHeaderValue(targetEmail),
       subject: "KSF Admin Panel, SMTP Test Email Successful",
       text: "Congratulations! Your King Solomon Foundation (KSF) SMTP email server configuration is active and delivering messages properly.",
     });
 
     return { sent: true };
   } catch (err) {
+    console.error("SMTP test connection error:", err);
     return {
       sent: false,
-      reason: err instanceof Error ? err.message : "SMTP verification failed.",
+      reason:
+        "SMTP verification failed. Confirm host, port, TLS mode, and credentials.",
     };
   }
 }

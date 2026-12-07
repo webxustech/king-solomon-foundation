@@ -4,14 +4,27 @@ import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { sendSmtpTestEmail } from "@/lib/smtp";
 
 const testSchema = z.object({
-  targetEmail: z.string().trim().email("Enter a valid recipient email for the test."),
+  targetEmail: z
+    .string()
+    .trim()
+    .email("Enter a valid recipient email for the test.")
+    .max(180),
 });
 
 export async function POST(req: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Malformed JSON payload." },
+      { status: 400 }
+    );
+  }
+
   const parsed = testSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -26,7 +39,7 @@ export async function POST(req: Request) {
     action: result.sent ? "SMTP_TEST_SUCCESS" : "SMTP_TEST_FAILED",
     details: result.sent
       ? `Test email delivered to ${parsed.data.targetEmail}`
-      : `Failed: ${result.reason}`,
+      : "SMTP test delivery failed.",
   });
 
   if (!result.sent) {

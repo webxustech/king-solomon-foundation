@@ -16,23 +16,38 @@ export async function PATCH(
   if ("response" in auth) return auth.response;
   const { id } = await context.params;
 
-  const body = await req.json();
-  const parsed = statusSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid message status." }, { status: 400 });
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Malformed JSON payload." },
+      { status: 400 }
+    );
   }
 
-  const updated = await prisma.contactMessage.update({
-    where: { id },
-    data: {
-      status: parsed.data.status,
-      ...(parsed.data.replyNotes !== undefined
-        ? { replyNotes: parsed.data.replyNotes }
-        : {}),
-    },
-  });
+  const parsed = statusSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid message status." },
+      { status: 400 }
+    );
+  }
 
-  return NextResponse.json({ message: updated });
+  try {
+    const updated = await prisma.contactMessage.update({
+      where: { id },
+      data: {
+        status: parsed.data.status,
+        ...(parsed.data.replyNotes !== undefined
+          ? { replyNotes: parsed.data.replyNotes }
+          : {}),
+      },
+    });
+    return NextResponse.json({ message: updated });
+  } catch {
+    return NextResponse.json({ error: "Message not found." }, { status: 404 });
+  }
 }
 
 export async function DELETE(

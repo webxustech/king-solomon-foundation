@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { recordAuditLog, requireAdminApi } from "@/lib/auth";
+import {
+  ADMIN_SESSION_COOKIE,
+  buildAdminSessionCookieOptions,
+  recordAuditLog,
+  requireAdminApi,
+  rotateAllAdminSessions,
+} from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { passwordChangeSchema } from "@/lib/validators";
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   const [adminUser, sessions, auditLogs] = await Promise.all([
@@ -40,11 +46,20 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Malformed JSON payload." },
+        { status: 400 }
+      );
+    }
+
     const parsed = passwordChangeSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -83,24 +98,26 @@ export async function PATCH(req: Request) {
       },
     });
 
-    // Revoke all other sessions when password changes
-    await prisma.adminSession.deleteMany({
-      where: {
-        adminUserId: user.id,
-        id: { not: auth.admin.sessionId },
-      },
-    });
+    // Revoke ALL prior sessions and rotate the active session token
+    const rotated = await rotateAllAdminSessions(user.id);
 
     await recordAuditLog({
       adminUserId: user.id,
       action: "PASSWORD_CHANGED",
-      details: "Admin password updated and other sessions revoked.",
+      details: "Admin password updated, all prior sessions revoked, and current session rotated.",
     });
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       ok: true,
-      message: "Security credentials updated. Other active sessions were signed out.",
+      message:
+        "Security credentials updated. All other sessions were signed out and your current session was rotated.",
     });
+    res.cookies.set(
+      ADMIN_SESSION_COOKIE,
+      rotated.token,
+      buildAdminSessionCookieOptions(rotated.expiresAt)
+    );
+    return res;
   } catch (err) {
     console.error("Security update error:", err);
     return NextResponse.json(
@@ -111,13 +128,13 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get("sessionId");
-  if (!sessionId) {
-    return NextResponse.json({ error: "sessionId required." }, { status: 400 });
+  if (!sessionId || sessionId.length > 64) {
+    return NextResponse.json({ error: "Valid sessionId required." }, { status: 400 });
   }
 
   await prisma.adminSession.deleteMany({

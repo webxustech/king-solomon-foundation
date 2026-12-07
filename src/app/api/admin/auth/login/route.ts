@@ -3,16 +3,34 @@ import { z } from "zod";
 import {
   ADMIN_SESSION_COOKIE,
   authenticateAdminCredentials,
+  buildAdminSessionCookieOptions,
+  verifySameOriginRequest,
 } from "@/lib/auth";
 
 const loginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(1),
+  email: z.string().trim().email().max(180),
+  password: z.string().min(1).max(200),
 });
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    if (!(await verifySameOriginRequest())) {
+      return NextResponse.json(
+        { error: "Cross-site request blocked." },
+        { status: 403 }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid request payload." },
+        { status: 400 }
+      );
+    }
+
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -34,18 +52,16 @@ export async function POST(req: Request) {
     }
 
     const res = NextResponse.json({ ok: true, admin: result.admin });
-    res.cookies.set(ADMIN_SESSION_COOKIE, result.token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      expires: result.expiresAt,
-    });
+    res.cookies.set(
+      ADMIN_SESSION_COOKIE,
+      result.token,
+      buildAdminSessionCookieOptions(result.expiresAt)
+    );
     return res;
   } catch (err) {
     console.error("Admin login error:", err);
     return NextResponse.json(
-      { error: "Unable to process sign-in. Verify database connection." },
+      { error: "Unable to process sign-in right now." },
       { status: 500 }
     );
   }

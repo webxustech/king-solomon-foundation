@@ -3,9 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { getSiteConfigUncached } from "@/lib/site-data";
 import { revalidatePublicContent } from "@/lib/cache";
+import { siteSettingsUpdateSchema } from "@/lib/validators";
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   const site = await getSiteConfigUncached();
@@ -13,32 +14,53 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   try {
-    const body = await req.json();
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Malformed JSON payload." },
+        { status: 400 }
+      );
+    }
+
+    const parsed = siteSettingsUpdateSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid website settings." },
+        { status: 400 }
+      );
+    }
+
+    const body = parsed.data;
     const current = await getSiteConfigUncached();
 
     const updated = await prisma.siteSetting.upsert({
       where: { id: "default" },
       update: {
-        siteName: String(body.siteName ?? current.siteName).trim(),
-        tagline: String(body.tagline ?? current.tagline).trim(),
-        logoPath: body.logoPath === "" ? null : (body.logoPath ?? current.logoPath),
-        contactEmail: String(body.contactEmail ?? current.contactEmail).trim(),
-        contactPhone: String(body.contactPhone ?? current.contactPhone).trim(),
-        officeAddress: String(body.officeAddress ?? current.officeAddress).trim(),
-        officeHours: String(body.officeHours ?? current.officeHours).trim(),
-        facebookUrl: String(body.facebookUrl ?? current.facebookUrl).trim() || null,
-        instagramUrl: String(body.instagramUrl ?? current.instagramUrl).trim() || null,
-        twitterUrl: String(body.twitterUrl ?? current.twitterUrl).trim() || null,
-        youtubeUrl: String(body.youtubeUrl ?? current.youtubeUrl).trim() || null,
+        siteName: body.siteName ?? current.siteName,
+        tagline: body.tagline ?? current.tagline,
+        logoPath:
+          body.logoPath === "" ? null : (body.logoPath ?? current.logoPath),
+        contactEmail: body.contactEmail ?? current.contactEmail,
+        contactPhone: body.contactPhone ?? current.contactPhone,
+        officeAddress: body.officeAddress ?? current.officeAddress,
+        officeHours: body.officeHours ?? current.officeHours,
+        facebookUrl: (body.facebookUrl ?? current.facebookUrl) || null,
+        instagramUrl: (body.instagramUrl ?? current.instagramUrl) || null,
+        twitterUrl: (body.twitterUrl ?? current.twitterUrl) || null,
+        youtubeUrl: (body.youtubeUrl ?? current.youtubeUrl) || null,
         founderProfileJson: JSON.stringify(
           body.founderProfile ?? current.founderProfile
         ),
         heroSlidesJson: JSON.stringify(body.heroSlides ?? current.heroSlides),
-        impactStatsJson: JSON.stringify(body.impactStats ?? current.impactStats),
+        impactStatsJson: JSON.stringify(
+          body.impactStats ?? current.impactStats
+        ),
         leadershipJson: JSON.stringify(body.leadership ?? current.leadership),
         testimonialsJson: JSON.stringify(
           body.testimonials ?? current.testimonials
@@ -48,22 +70,24 @@ export async function PATCH(req: Request) {
       },
       create: {
         id: "default",
-        siteName: String(body.siteName ?? current.siteName).trim(),
-        tagline: String(body.tagline ?? current.tagline).trim(),
+        siteName: body.siteName ?? current.siteName,
+        tagline: body.tagline ?? current.tagline,
         logoPath: body.logoPath || null,
-        contactEmail: String(body.contactEmail ?? current.contactEmail).trim(),
-        contactPhone: String(body.contactPhone ?? current.contactPhone).trim(),
-        officeAddress: String(body.officeAddress ?? current.officeAddress).trim(),
-        officeHours: String(body.officeHours ?? current.officeHours).trim(),
-        facebookUrl: String(body.facebookUrl ?? current.facebookUrl).trim() || null,
-        instagramUrl: String(body.instagramUrl ?? current.instagramUrl).trim() || null,
-        twitterUrl: String(body.twitterUrl ?? current.twitterUrl).trim() || null,
-        youtubeUrl: String(body.youtubeUrl ?? current.youtubeUrl).trim() || null,
+        contactEmail: body.contactEmail ?? current.contactEmail,
+        contactPhone: body.contactPhone ?? current.contactPhone,
+        officeAddress: body.officeAddress ?? current.officeAddress,
+        officeHours: body.officeHours ?? current.officeHours,
+        facebookUrl: (body.facebookUrl ?? current.facebookUrl) || null,
+        instagramUrl: (body.instagramUrl ?? current.instagramUrl) || null,
+        twitterUrl: (body.twitterUrl ?? current.twitterUrl) || null,
+        youtubeUrl: (body.youtubeUrl ?? current.youtubeUrl) || null,
         founderProfileJson: JSON.stringify(
           body.founderProfile ?? current.founderProfile
         ),
         heroSlidesJson: JSON.stringify(body.heroSlides ?? current.heroSlides),
-        impactStatsJson: JSON.stringify(body.impactStats ?? current.impactStats),
+        impactStatsJson: JSON.stringify(
+          body.impactStats ?? current.impactStats
+        ),
         leadershipJson: JSON.stringify(body.leadership ?? current.leadership),
         testimonialsJson: JSON.stringify(
           body.testimonials ?? current.testimonials

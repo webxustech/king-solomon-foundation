@@ -8,6 +8,10 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
+  const limitParam = Number(searchParams.get("limit") || "100");
+  const take = Number.isFinite(limitParam)
+    ? Math.min(Math.max(Math.trunc(limitParam), 1), 200)
+    : 100;
 
   const validStatuses = ["UNREAD", "READ", "REPLIED", "ARCHIVED"];
   const where =
@@ -18,6 +22,7 @@ export async function GET(req: Request) {
   const messages = await prisma.contactMessage.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    take,
   });
 
   return NextResponse.json({ messages });

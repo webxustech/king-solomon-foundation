@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth";
 import { encryptSecret } from "@/lib/crypto";
+import { assertSafeSmtpTarget } from "@/lib/smtp";
 import { smtpUpdateSchema } from "@/lib/validators";
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   const row = await prisma.smtpConfig.findUnique({ where: { id: "default" } });
@@ -37,11 +38,20 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ allowedRoles: ["SUPER_ADMIN"] });
   if ("response" in auth) return auth.response;
 
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Malformed JSON payload." },
+        { status: 400 }
+      );
+    }
+
     const parsed = smtpUpdateSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -51,6 +61,23 @@ export async function PATCH(req: Request) {
     }
 
     const d = parsed.data;
+
+    if (d.host) {
+      try {
+        await assertSafeSmtpTarget(d.host, d.port);
+      } catch (err) {
+        return NextResponse.json(
+          {
+            error:
+              err instanceof Error
+                ? err.message
+                : "SMTP host or port is not permitted.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const existing = await prisma.smtpConfig.findUnique({
       where: { id: "default" },
     });

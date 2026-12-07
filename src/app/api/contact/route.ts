@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { contactInquirySchema } from "@/lib/validators";
-import { getClientIp } from "@/lib/auth";
+import { getClientIp, verifySameOriginRequest } from "@/lib/auth";
 import { sendContactNotification } from "@/lib/smtp";
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -17,13 +17,21 @@ async function isRateLimited(ip: string): Promise<boolean> {
       },
     });
     return recentCount >= MAX_PER_WINDOW;
-  } catch {
-    return false;
+  } catch (err) {
+    console.error("Contact rate-limit check failed; failing closed:", err);
+    return true;
   }
 }
 
 export async function POST(req: Request) {
   try {
+    if (!(await verifySameOriginRequest())) {
+      return NextResponse.json(
+        { error: "Cross-site request blocked." },
+        { status: 403 }
+      );
+    }
+
     const ip = await getClientIp();
     if (await isRateLimited(ip)) {
       return NextResponse.json(
@@ -35,7 +43,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid inquiry payload." },
+        { status: 400 }
+      );
+    }
+
     const parsed = contactInquirySchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
